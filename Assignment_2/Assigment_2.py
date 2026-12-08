@@ -20,6 +20,7 @@ Figure_2D = px.scatter(Date_dataset,
                        y = "PERIMETER",
                        color = "Class",
                        symbol = "Class")
+Figure_2D.update_layout(title = "Date Fruit Dataset")
 Figure_2D.show()
 
 # Getting mean values of dimensions for each class of dates and making a new dataframe containing the mean date of each class.
@@ -72,6 +73,7 @@ Figure_2D2 = px.scatter(Centered_dataset,
                        y = "PERIMETER",
                        color = "Class",
                        symbol = "Class")
+Figure_2D2.update_layout(title = "Centered data")
 Figure_2D2.show()
 
 
@@ -86,6 +88,7 @@ Figure_2D_centered_normalized = px.scatter(Centered_dataset_normalized,
                                           y = "PERIMETER",
                                           color = "Class",
                                           symbol = "Class")
+Figure_2D_centered_normalized.update_layout(title = "Centered and Normalized Data")
 
 
 # Plotting the line l = span{[-1.75, 1.75]^T} (x1 = -x2) on the centered 2D plot
@@ -119,35 +122,130 @@ for trace in Figure_2D_projected.data:
 
 Figure_2D_centered_normalized.show()
 
-# # 3D Plot
-# Figure_3D = px.scatter_3d(Date_dataset,
-#                           x = "AREA",
-#                           y = "PERIMETER",
-#                           z = "MAJOR_AXIS",
-#                           color = "Class",
-#                           symbol = "Class")
-# Figure_3D.show()
+# 3D Plot
+Figure_3D = px.scatter_3d(Date_dataset,
+                          x = "AREA",
+                          y = "PERIMETER",
+                          z = "MAJOR_AXIS",
+                          color = "Class",
+                          symbol = "Class")
+Figure_3D.update_layout(title = "Date Fruit Dataset - 3D")
+Figure_3D.show()
 
-# # Making the 3D mean plot and adding its traces to the original 3D plot
-# Figure_3D_mean_plot = px.scatter_3d(Mean_dataset,
-#                                     x = "AREA",
-#                                     y = "PERIMETER",
-#                                     z = "MAJOR_AXIS",
-#                                     color = "Class",
-#                                     symbol = "Class",
-#                                     )
-# Figure_3D_mean_plot.update_traces(marker=dict(size=20))
+# Making the 3D mean plot and adding its traces to the original 3D plot
+Figure_3D_mean_plot = px.scatter_3d(Mean_dataset,
+                                    x = "AREA",
+                                    y = "PERIMETER",
+                                    z = "MAJOR_AXIS",
+                                    color = "Class",
+                                    symbol = "Class")
+Figure_3D_mean_plot.update_traces(marker = dict(size = 20))
 
-# for trace in Figure_3D_mean_plot.data:
-#     Figure_3D.add_trace(trace)
+for trace in Figure_3D_mean_plot.data:
+    Figure_3D.add_trace(trace)
 
-# Figure_3D.show()
+Figure_3D.show()
 
-# # 3D Plot of centered dataset
-# Figure_3D = px.scatter_3d(Centered_dataset,
-#                        x = "AREA",
-#                        y = "PERIMETER",
-#                        z = "MAJOR_AXIS",
-#                        color = "Class",
-#                        symbol = "Class")
-# Figure_3D.show()
+# 3D Plot of centered dataset
+Figure_3D_centered = px.scatter_3d(Centered_dataset,
+                                   x = "AREA",
+                                   y = "PERIMETER",
+                                   z = "MAJOR_AXIS",
+                                   color = "Class",
+                                   symbol = "Class")
+Figure_3D_centered.update_layout(title = "Centered data - 3D")
+
+# Plotting the plane spanned by [1, -2, 1]^T and [2, 1, 0]^T
+Plane_vector_1 = numpy.array([1, -2, 1])
+Plane_vector_2 = numpy.array([2, 1, 0])
+Plane_basis = numpy.column_stack((Plane_vector_1, Plane_vector_2))
+Projection_matrix_3D = Plane_basis @ numpy.linalg.inv(Plane_basis.T @ Plane_basis) @ Plane_basis.T
+
+Centered_3D_features = Centered_dataset[["AREA", "PERIMETER", "MAJOR_AXIS"]].to_numpy()
+Maximum_plane_extent = numpy.max(numpy.abs(Centered_3D_features))
+Plane_parameter = numpy.linspace(-Maximum_plane_extent, Maximum_plane_extent, 30)
+Plane_x = []
+Plane_y = []
+Plane_z = []
+
+for Parameter_1 in Plane_parameter:
+    for Parameter_2 in Plane_parameter:
+        Plane_point = Parameter_1 * Plane_vector_1 + Parameter_2 * Plane_vector_2
+        Plane_x.append(Plane_point[0])
+        Plane_y.append(Plane_point[1])
+        Plane_z.append(Plane_point[2])
+
+Figure_3D_centered.add_trace(go.Mesh3d(x = Plane_x,
+                                       y = Plane_y,
+                                       z = Plane_z,
+                                       opacity = 0.35,
+                                       color = "yellow",
+                                       name = "Projection plane",
+                                       showlegend = True))
+
+# Projecting centered 3D data points onto the plane
+Projected_3D_features = (Projection_matrix_3D @ Centered_3D_features.T).T
+
+Projected_3D_dataset = Centered_dataset.copy()
+Projected_3D_dataset[["AREA", "PERIMETER", "MAJOR_AXIS"]] = Projected_3D_features
+
+Figure_3D_projected = px.scatter_3d(Projected_3D_dataset,
+                                    x = "AREA",
+                                    y = "PERIMETER",
+                                    z = "MAJOR_AXIS",
+                                    color = "Class",
+                                    symbol = "Class")
+Figure_3D_projected.update_traces(marker = dict(size = 4), showlegend = False)
+
+for trace in Figure_3D_projected.data:
+    Figure_3D_centered.add_trace(trace)
+
+Figure_3D_centered.show()
+
+
+# Numeric Data Analysis
+# Fetching the wheat seeds dataset and converting it to a numpy array
+Seeds_dataset = pandas.read_csv("Assignment_2/seeds_dataset.txt",
+                                sep = r"\s+",
+                                header = None,
+                                names = ["AREA",
+                                         "PERIMETER",
+                                         "COMPACTNESS",
+                                         "LENGTH",
+                                         "WIDTH",
+                                         "ASYMMETRY_COEFFICIENT",
+                                         "GROOVE_LENGTH",
+                                         "CLASS"])
+
+Seeds_features = Seeds_dataset.iloc[:, :-1].to_numpy()
+
+# Computing the multivariate mean vector
+Seeds_mean_vector = numpy.mean(Seeds_features, axis = 0)
+
+# Centering the data matrix
+Seeds_centered = Seeds_features - Seeds_mean_vector
+
+# Computing the sample covariance matrix as X_c^T X_c / (N - 1)
+Sample_covariance_matrix = (Seeds_centered.T @ Seeds_centered) / (Seeds_features.shape[0] - 1)
+
+# Computing the correlation between Attributes 1 and 2 using centered vector cosine
+Attribute_1 = Seeds_centered[:, 0]
+Attribute_2 = Seeds_centered[:, 1]
+Attribute_correlation = (Attribute_1 @ Attribute_2) / (
+    numpy.sqrt(Attribute_1 @ Attribute_1) * numpy.sqrt(Attribute_2 @ Attribute_2)
+)
+
+print("Wheat Seeds Dataset:")
+print(Seeds_dataset)
+print("\nMultivariate Mean Vector:")
+print(Seeds_mean_vector)
+print("\nSample Covariance Matrix:")
+print(Sample_covariance_matrix)
+print("\nCorrelation Between Attributes 1 and 2:")
+print(Attribute_correlation)
+
+Figure_seeds_scatter = px.scatter(Seeds_dataset,
+                                  x = "AREA",
+                                  y = "PERIMETER",
+                                  title = "Wheat Seeds Attributes 1 and 2")
+Figure_seeds_scatter.show()
